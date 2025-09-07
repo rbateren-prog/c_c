@@ -3,512 +3,215 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Biology Study Widget</title>
+    <title>Biology Flashcards</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
+            max-width: 600px;
+            margin: 50px auto;
             padding: 20px;
             background: #f0f8ff;
+            text-align: center;
         }
 
         .header {
-            text-align: center;
             background: #2c3e50;
             color: white;
             padding: 20px;
             border-radius: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 30px;
         }
 
-        .tabs {
-            display: flex;
-            background: white;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        .tab {
-            flex: 1;
-            padding: 15px;
-            text-align: center;
-            cursor: pointer;
-            background: #ecf0f1;
-            border: none;
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        .tab.active {
-            background: #3498db;
-            color: white;
-        }
-
-        .tab:hover {
-            background: #bdc3c7;
-        }
-
-        .tab.active:hover {
-            background: #2980b9;
-        }
-
-        .content {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            min-height: 400px;
-        }
-
-        .section {
-            display: none;
-        }
-
-        .section.active {
-            display: block;
-        }
-
-        .category {
-            margin-bottom: 20px;
-            border: 2px solid #ecf0f1;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .category-title {
-            background: #3498db;
-            color: white;
-            padding: 15px;
-            cursor: pointer;
-            font-weight: bold;
+        .header h1 {
             margin: 0;
-        }
-
-        .category-title:hover {
-            background: #2980b9;
-        }
-
-        .terms {
-            display: none;
-            padding: 0;
-        }
-
-        .terms.show {
-            display: block;
-        }
-
-        .term {
-            padding: 15px;
-            border-bottom: 1px solid #ecf0f1;
-        }
-
-        .term:last-child {
-            border-bottom: none;
-        }
-
-        .term-name {
-            font-weight: bold;
-            color: #2c3e50;
-            margin-bottom: 5px;
+            font-size: 28px;
         }
 
         .flashcard {
-            background: #ecf0f1;
-            padding: 30px;
-            border-radius: 10px;
-            text-align: center;
-            margin: 20px 0;
+            background: white;
+            border: 3px solid #3498db;
+            border-radius: 15px;
+            padding: 40px 20px;
+            margin: 30px 0;
             min-height: 200px;
             cursor: pointer;
-            border: 3px solid #bdc3c7;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
         }
 
         .flashcard:hover {
-            border-color: #3498db;
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
         }
 
-        .flashcard-term {
+        .card-front {
             font-size: 24px;
             font-weight: bold;
             color: #2c3e50;
-            margin-bottom: 20px;
         }
 
-        .flashcard-definition {
+        .card-back {
             font-size: 18px;
             color: #34495e;
+            line-height: 1.5;
             display: none;
         }
 
-        .flashcard.flipped .flashcard-term {
+        .flashcard.flipped .card-front {
             display: none;
         }
 
-        .flashcard.flipped .flashcard-definition {
+        .flashcard.flipped .card-back {
             display: block;
         }
 
         .controls {
-            text-align: center;
-            margin: 20px 0;
+            margin: 30px 0;
         }
 
         .btn {
             background: #3498db;
             color: white;
             border: none;
-            padding: 12px 20px;
-            border-radius: 5px;
+            padding: 15px 25px;
+            border-radius: 8px;
             cursor: pointer;
-            margin: 0 10px;
             font-size: 16px;
+            margin: 0 10px;
+            transition: background 0.3s ease;
         }
 
         .btn:hover {
             background: #2980b9;
         }
 
-        .btn-orange {
+        .btn-flip {
             background: #e67e22;
         }
 
-        .btn-orange:hover {
+        .btn-flip:hover {
             background: #d35400;
         }
 
-        .quiz-question {
-            font-size: 20px;
-            font-weight: bold;
-            margin-bottom: 20px;
-            color: #2c3e50;
-        }
-
-        .quiz-option {
-            background: #ecf0f1;
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 5px;
-            cursor: pointer;
-            border: 2px solid transparent;
-        }
-
-        .quiz-option:hover {
-            background: #bdc3c7;
-        }
-
-        .quiz-option.correct {
-            background: #2ecc71;
-            color: white;
-            border-color: #27ae60;
-        }
-
-        .quiz-option.wrong {
-            background: #e74c3c;
-            color: white;
-            border-color: #c0392b;
-        }
-
-        .score {
-            background: #9b59b6;
-            color: white;
-            padding: 15px;
-            border-radius: 5px;
-            text-align: center;
+        .progress {
             margin: 20px 0;
             font-size: 18px;
+            color: #2c3e50;
             font-weight: bold;
         }
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>🧬 Biology Study Widget</h1>
-        <p>Learn MRS GREN, Classification, Adaptations & Cells!</p>
+        <h1>🧬 Biology Flashcards</h1>
+        <p>Click the card or "Flip" button to see the definition</p>
     </div>
 
-    <div class="tabs">
-        <button class="tab active" onclick="showSection('glossary')">📚 Glossary</button>
-        <button class="tab" onclick="showSection('flashcards')">🃏 Flashcards</button>
-        <button class="tab" onclick="showSection('quiz')">🧠 Quiz</button>
+    <div class="progress" id="progress">Card 1 of 15</div>
+
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="card-front" id="front">MRS GREN</div>
+        <div class="card-back" id="back">A memory trick to remember the 7 signs that tell us something is alive: Movement, Respiration, Sensitivity, Growth, Reproduction, Excretion, Nutrition</div>
     </div>
 
-    <div class="content">
-        <!-- GLOSSARY SECTION -->
-        <div id="glossary" class="section active">
-            <div class="category">
-                <h3 class="category-title" onclick="toggleCategory('mrs-gren')">MRS GREN - The 7 Signs of Life</h3>
-                <div id="mrs-gren" class="terms">
-                    <div class="term">
-                        <div class="term-name">MRS GREN</div>
-                        <div>A memory trick to remember the 7 signs that tell us something is alive: Movement, Respiration, Sensitivity, Growth, Reproduction, Excretion, Nutrition</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Movement</div>
-                        <div>The ability to change position or move body parts (like walking, swimming, or even plants growing toward sunlight)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Respiration</div>
-                        <div>The process of breaking down food to release energy for the body to use (happens in all living things, even plants)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Sensitivity</div>
-                        <div>Being able to detect and respond to changes in the environment (like feeling hot or cold, seeing light, or hearing sounds)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Growth</div>
-                        <div>Getting bigger or developing over time (like a puppy growing into a dog or a seed growing into a tree)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Reproduction</div>
-                        <div>Making offspring or babies to continue the species (like animals having babies or plants making seeds)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Excretion</div>
-                        <div>Getting rid of waste products that the body doesn't need (like going to the toilet or plants releasing oxygen)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Nutrition</div>
-                        <div>Taking in food or nutrients needed to stay alive and grow (animals eat food, plants make their own food using sunlight)</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="category">
-                <h3 class="category-title" onclick="toggleCategory('classification')">Classification and Naming</h3>
-                <div id="classification" class="terms">
-                    <div class="term">
-                        <div class="term-name">Classification</div>
-                        <div>Sorting living things into groups based on what they have in common (like putting all the dogs together and all the cats together)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Linnean Classification</div>
-                        <div>A system created by Carl Linnaeus that sorts all living things into 7 main levels, from biggest groups to smallest groups</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Species</div>
-                        <div>A group of living things that are so similar they can have babies together (like all golden retrievers belong to the dog species)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Binomial Naming System</div>
-                        <div>A way of giving every living thing a two-part scientific name (like humans are called Homo sapiens)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Dichotomous Key</div>
-                        <div>A tool that helps identify living things by asking yes/no questions in order (like 'Does it have fur? Yes or No?')</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="category">
-                <h3 class="category-title" onclick="toggleCategory('adaptations')">Adaptations</h3>
-                <div id="adaptations" class="terms">
-                    <div class="term">
-                        <div class="term-name">Adaptation</div>
-                        <div>A special feature or behavior that helps a living thing survive in its environment (like a camel's hump storing water in the desert)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Structural Adaptation</div>
-                        <div>A body part or physical feature that helps survival (like a bird's wings for flying or a cactus's spines for protection)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Behavioral Adaptation</div>
-                        <div>An action or behavior that helps survival (like birds migrating south for winter or nocturnal animals being active at night)</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Habitat</div>
-                        <div>The natural home where a living thing lives and gets everything it needs to survive (like a rainforest, desert, or ocean)</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="category">
-                <h3 class="category-title" onclick="toggleCategory('cells')">Cells and Microscopes</h3>
-                <div id="cells" class="terms">
-                    <div class="term">
-                        <div class="term-name">Cell Theory</div>
-                        <div>Three main ideas about cells: 1) All living things are made of cells, 2) Cells are the smallest unit of life, 3) All cells come from other cells</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Plant Cell</div>
-                        <div>A cell from a plant that has a cell wall, chloroplasts (for making food), and a large space called a vacuole</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Animal Cell</div>
-                        <div>A cell from an animal that doesn't have a cell wall or chloroplasts, and has smaller vacuoles</div>
-                    </div>
-                    <div class="term">
-                        <div class="term-name">Photosynthesis</div>
-                        <div>The process plants use to make their own food using sunlight, water, and carbon dioxide (and they give off oxygen as a bonus!)</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- FLASHCARDS SECTION -->
-        <div id="flashcards" class="section">
-            <div class="flashcard" onclick="flipCard()">
-                <div class="flashcard-term" id="card-term">Click to start!</div>
-                <div class="flashcard-definition" id="card-definition">Click the card to see the term</div>
-            </div>
-            <div class="controls">
-                <button class="btn btn-orange" onclick="flipCard()">Flip Card</button>
-                <button class="btn" onclick="nextCard()">Next Card</button>
-                <button class="btn" onclick="startFlashcards()">Start Over</button>
-            </div>
-        </div>
-
-        <!-- QUIZ SECTION -->
-        <div id="quiz" class="section">
-            <div class="score" id="quiz-score">Click "Start Quiz" to begin!</div>
-            <div class="quiz-question" id="question">Ready to test your knowledge?</div>
-            <div id="quiz-options"></div>
-            <div class="controls">
-                <button class="btn" onclick="startQuiz()">Start Quiz</button>
-                <button class="btn" onclick="nextQuestion()" id="next-btn" style="display:none;">Next Question</button>
-            </div>
-        </div>
+    <div class="controls">
+        <button class="btn btn-flip" onclick="flipCard()">Flip Card</button>
+        <button class="btn" onclick="nextCard()">Next Card</button>
+        <button class="btn" onclick="prevCard()">Previous Card</button>
     </div>
 
     <script>
-        // Simple data structure
-        const terms = [
-            {term: "MRS GREN", def: "A memory trick to remember the 7 signs that tell us something is alive: Movement, Respiration, Sensitivity, Growth, Reproduction, Excretion, Nutrition"},
-            {term: "Movement", def: "The ability to change position or move body parts (like walking, swimming, or even plants growing toward sunlight)"},
-            {term: "Respiration", def: "The process of breaking down food to release energy for the body to use (happens in all living things, even plants)"},
-            {term: "Growth", def: "Getting bigger or developing over time (like a puppy growing into a dog or a seed growing into a tree)"},
-            {term: "Classification", def: "Sorting living things into groups based on what they have in common (like putting all the dogs together and all the cats together)"},
-            {term: "Species", def: "A group of living things that are so similar they can have babies together (like all golden retrievers belong to the dog species)"},
-            {term: "Adaptation", def: "A special feature or behavior that helps a living thing survive in its environment (like a camel's hump storing water in the desert)"},
-            {term: "Habitat", def: "The natural home where a living thing lives and gets everything it needs to survive (like a rainforest, desert, or ocean)"},
-            {term: "Cell Theory", def: "Three main ideas about cells: 1) All living things are made of cells, 2) Cells are the smallest unit of life, 3) All cells come from other cells"},
-            {term: "Photosynthesis", def: "The process plants use to make their own food using sunlight, water, and carbon dioxide (and they give off oxygen as a bonus!)"}
+        const cards = [
+            {
+                term: "MRS GREN",
+                definition: "A memory trick to remember the 7 signs that tell us something is alive: Movement, Respiration, Sensitivity, Growth, Reproduction, Excretion, Nutrition"
+            },
+            {
+                term: "Movement",
+                definition: "The ability to change position or move body parts (like walking, swimming, or even plants growing toward sunlight)"
+            },
+            {
+                term: "Respiration",
+                definition: "The process of breaking down food to release energy for the body to use (happens in all living things, even plants)"
+            },
+            {
+                term: "Sensitivity",
+                definition: "Being able to detect and respond to changes in the environment (like feeling hot or cold, seeing light, or hearing sounds)"
+            },
+            {
+                term: "Growth",
+                definition: "Getting bigger or developing over time (like a puppy growing into a dog or a seed growing into a tree)"
+            },
+            {
+                term: "Reproduction",
+                definition: "Making offspring or babies to continue the species (like animals having babies or plants making seeds)"
+            },
+            {
+                term: "Excretion",
+                definition: "Getting rid of waste products that the body doesn't need (like going to the toilet or plants releasing oxygen)"
+            },
+            {
+                term: "Nutrition",
+                definition: "Taking in food or nutrients needed to stay alive and grow (animals eat food, plants make their own food using sunlight)"
+            },
+            {
+                term: "Classification",
+                definition: "Sorting living things into groups based on what they have in common (like putting all the dogs together and all the cats together)"
+            },
+            {
+                term: "Species",
+                definition: "A group of living things that are so similar they can have babies together (like all golden retrievers belong to the dog species)"
+            },
+            {
+                term: "Adaptation",
+                definition: "A special feature or behavior that helps a living thing survive in its environment (like a camel's hump storing water in the desert)"
+            },
+            {
+                term: "Habitat",
+                definition: "The natural home where a living thing lives and gets everything it needs to survive (like a rainforest, desert, or ocean)"
+            },
+            {
+                term: "Cell Theory",
+                definition: "Three main ideas about cells: 1) All living things are made of cells, 2) Cells are the smallest unit of life, 3) All cells come from other cells"
+            },
+            {
+                term: "Plant Cell",
+                definition: "A cell from a plant that has a cell wall, chloroplasts (for making food), and a large space called a vacuole"
+            },
+            {
+                term: "Photosynthesis",
+                definition: "The process plants use to make their own food using sunlight, water, and carbon dioxide (and they give off oxygen as a bonus!)"
+            }
         ];
 
-        let currentCard = 0;
-        let currentQuestion = 0;
-        let score = 0;
-        let quizStarted = false;
-
-        // Tab switching
-        function showSection(sectionName) {
-            // Hide all sections
-            const sections = document.querySelectorAll('.section');
-            sections.forEach(section => section.classList.remove('active'));
-            
-            // Remove active from all tabs
-            const tabs = document.querySelectorAll('.tab');
-            tabs.forEach(tab => tab.classList.remove('active'));
-            
-            // Show selected section
-            document.getElementById(sectionName).classList.add('active');
-            event.target.classList.add('active');
-        }
-
-        // Glossary category toggle
-        function toggleCategory(categoryId) {
-            const category = document.getElementById(categoryId);
-            if (category.classList.contains('show')) {
-                category.classList.remove('show');
-            } else {
-                category.classList.add('show');
-            }
-        }
-
-        // Flashcards
-        function startFlashcards() {
-            currentCard = 0;
-            showCard();
-        }
+        let currentCardIndex = 0;
 
         function showCard() {
-            const card = terms[currentCard];
-            document.getElementById('card-term').textContent = card.term;
-            document.getElementById('card-definition').textContent = card.def;
-            document.querySelector('.flashcard').classList.remove('flipped');
+            const card = cards[currentCardIndex];
+            document.getElementById('front').textContent = card.term;
+            document.getElementById('back').textContent = card.definition;
+            document.getElementById('progress').textContent = `Card ${currentCardIndex + 1} of ${cards.length}`;
+            
+            // Reset to front side
+            document.getElementById('flashcard').classList.remove('flipped');
         }
 
         function flipCard() {
-            document.querySelector('.flashcard').classList.toggle('flipped');
+            document.getElementById('flashcard').classList.toggle('flipped');
         }
 
         function nextCard() {
-            currentCard = (currentCard + 1) % terms.length;
+            currentCardIndex = (currentCardIndex + 1) % cards.length;
             showCard();
         }
 
-        // Quiz
-        function startQuiz() {
-            currentQuestion = 0;
-            score = 0;
-            quizStarted = true;
-            showQuestion();
+        function prevCard() {
+            currentCardIndex = (currentCardIndex - 1 + cards.length) % cards.length;
+            showCard();
         }
 
-        function showQuestion() {
-            if (currentQuestion >= 5) {
-                endQuiz();
-                return;
-            }
-
-            const correct = terms[currentQuestion];
-            const wrong1 = terms[(currentQuestion + 1) % terms.length];
-            const wrong2 = terms[(currentQuestion + 2) % terms.length];
-            
-            const options = [correct.def, wrong1.def, wrong2.def].sort(() => Math.random() - 0.5);
-            
-            document.getElementById('question').textContent = `What is ${correct.term}?`;
-            document.getElementById('quiz-score').textContent = `Score: ${score}/${currentQuestion}`;
-            
-            const optionsDiv = document.getElementById('quiz-options');
-            optionsDiv.innerHTML = '';
-            
-            options.forEach(option => {
-                const div = document.createElement('div');
-                div.className = 'quiz-option';
-                div.textContent = option;
-                div.onclick = () => selectAnswer(div, option, correct.def);
-                optionsDiv.appendChild(div);
-            });
-            
-            document.getElementById('next-btn').style.display = 'none';
-        }
-
-        function selectAnswer(element, selected, correct) {
-            const options = document.querySelectorAll('.quiz-option');
-            options.forEach(opt => opt.onclick = null);
-            
-            if (selected === correct) {
-                element.classList.add('correct');
-                score++;
-            } else {
-                element.classList.add('wrong');
-                options.forEach(opt => {
-                    if (opt.textContent === correct) {
-                        opt.classList.add('correct');
-                    }
-                });
-            }
-            
-            document.getElementById('next-btn').style.display = 'inline-block';
-        }
-
-        function nextQuestion() {
-            currentQuestion++;
-            showQuestion();
-        }
-
-        function endQuiz() {
-            document.getElementById('question').textContent = `Quiz Complete! Final Score: ${score}/5`;
-            document.getElementById('quiz-options').innerHTML = '';
-            document.getElementById('next-btn').style.display = 'none';
-            document.getElementById('quiz-score').textContent = `You got ${score} out of 5 correct!`;
-        }
-
-        // Initialize
-        startFlashcards();
+        // Initialize first card
+        showCard();
     </script>
 </body>
 </html>
